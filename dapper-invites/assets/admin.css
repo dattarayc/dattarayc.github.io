@@ -1,0 +1,96 @@
+/* Host studio only. No inline styles anywhere (CSP style-src 'self'). */
+fieldset{border:0;margin:14px 0 0;padding:0;min-width:0}
+legend{font-size:13px;font-weight:700;padding:0 0 5px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.themes legend{grid-column:1/-1}
+.theme-card{position:relative}
+.theme-card input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+.theme-card label{display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:44px;margin:0;padding:10px;border:2px solid var(--edge);border-radius:12px;background:var(--paper);font-size:13px}
+.theme-card input:checked+label{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.theme-card input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+.chips{display:flex;gap:4px}
+.chip{width:22px;height:22px;border-radius:50%;border:1px solid #0003}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}
+.check input{width:24px;height:24px;min-height:24px;flex:none;margin:0}
+.check label{margin:0;font-size:14px;font-weight:600}
+.prefs{display:flex;flex-wrap:wrap;gap:4px 18px}
+.prefs legend{width:100%}
+.hint{font-size:13px;margin:6px 0}
+/* Vertical rhythm */
+main>section{margin:28px 0}
+section>h2{margin-bottom:16px}
+form label{margin-top:16px}
+form>.row{margin-top:0}
+.row>div{min-width:min(100%,200px)}
+.actions-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.actions-row>button{flex:0 1 auto}
+.row.actions-row>*{flex:1 1 150px}
+#login button,#events+#new,#logout{margin-top:0}
+#logout{margin-bottom:8px}
+#new{margin:16px 0 8px}
+#eventForm{margin-top:20px}
+.subpanel{margin:28px 0 0;padding:clamp(16px,4vw,24px);border:1px solid var(--edge);border-radius:16px;background:#fff}
+.subpanel>h3{font-size:1.7rem;margin-bottom:4px}
+.subpanel>label:first-child{margin-top:0}
+.metrics{margin-bottom:28px}
+.metric{min-width:0}
+.metric span{overflow-wrap:anywhere}
+.list-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:36px}
+.list-head h3{font-size:1.7rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px}
+.hint{font-size:13px;margin:6px 0 0}
+#photoRows{margin-top:20px}
+#photoRows .row{margin-top:10px}
+/* Guest cards */
+.guests{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.guest{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border:1px solid var(--edge);border-radius:14px;background:#fff}
+.g-id{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.g-family{font-size:16px}
+.g-family.empty{font-weight:400;color:#6f5a78;font-style:italic}
+.g-first{font-size:14px}
+.g-phone{font-size:13px;color:#6f5a78}
+.g-info{flex:3 1 240px;min-width:0}
+.chips-row{display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--edge);background:var(--paper);font-size:12px;font-weight:700;line-height:1.5}
+.badge.st-yes{background:#dff3e4;border-color:#8cc79a;color:#17502a}
+.badge.st-no{background:#fbe0e0;border-color:#e29a9a;color:#7a1f1f}
+.badge.st-maybe{background:#fdf0d2;border-color:#e0bf6e;color:#6a4a00}
+.badge.st-pending{background:#ece6f0;border-color:#c9bbd2;color:#493651}
+.badge.viewed{background:#e2eefb;border-color:#9bbde6;color:#1d4670}
+.badge.unseen{color:#6f5a78}
+.g-note{margin:8px 0 0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.g-actions{flex:none;display:flex;gap:8px;margin-left:auto}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:transparent;border:1px solid var(--edge);color:var(--ink)}
+.icon-btn svg{width:22px;height:22px;display:block;pointer-events:none}
+.icon-btn:hover{background:var(--bg);border-color:var(--accent)}
+.icon-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.icon-btn.danger:hover,.icon-btn.danger:focus-visible{background:#fbe0e0;border-color:#b3261e;color:#b3261e}
+.icon-btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.icon-btn[aria-disabled=true]:hover{background:transparent;border-color:var(--edge)}
+@media(max-width:520px){.g-actions{flex:1 1 100%;margin-left:0;justify-content:flex-start}}
+
+/* Rich-text toolbar, counter and preview (the studio does not load themes.css, so the light colour set is repeated here) */
+.rtools{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:6px}
+.rtools button{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--ink);border:1px solid transparent;border-radius:12px;font-size:16px}
+.rtools button:hover{background:var(--bg)}
+.rtools button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.rtools .tb{border-color:var(--edge);font-family:Georgia,serif}
+.rtools .clear{border-color:var(--edge);font-size:13px;padding:0 12px;margin-left:6px}
+.rtools .sw{display:block;width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
+.sw-pink{background:#a8285c}
+.sw-purple{background:#6a3a9f}
+.sw-gold{background:#775800}
+.sw-blue{background:#1b5aa6}
+.sw-green{background:#2b6a2f}
+.sw-red{background:#b0222a}
+.sw-teal{background:#146a5e}
+.sw-gray{background:#53535e}
+.rmeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:4px 0 0}
+.rmeta .hint{margin:0;flex:1 1 260px}
+.rcount{font-size:13px;font-variant-numeric:tabular-nums}
+.preview{--c-pink:#a8285c;--c-purple:#6a3a9f;--c-gold:#775800;--c-blue:#1b5aa6;--c-green:#2b6a2f;--c-red:#b0222a;--c-teal:#146a5e;--c-gray:#53535e;margin-top:8px;padding:12px 14px;border:1px dashed var(--edge);border-radius:12px;background:var(--paper);line-height:1.65;min-height:1.65em;overflow-wrap:anywhere}
+.preview:empty::before{content:'Preview';color:#6f5a78;font-size:13px}
+.tb-b{font-weight:700}.tb-i{font-style:italic}
+.preview{white-space:pre-wrap;overflow-wrap:anywhere;border:1px dashed currentColor;border-radius:8px;padding:10px;margin:4px 0 12px;font-size:14px}
+.warn{font-weight:600}
+button.small{font-size:13px;padding:6px 10px}

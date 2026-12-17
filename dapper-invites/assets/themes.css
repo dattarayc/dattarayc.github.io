@@ -1,0 +1,48 @@
+/* Theme palettes. Each body[data-theme] block must match THEMES[i].vars in themes.js exactly
+   (tests/unit/art.test.js compares them). The envelope rules in style.css read --env-body,
+   --env-flap and --env-seal, so every theme recolours the envelope automatically. */
+body[data-theme="unicorn"]{--ink:#493651;--accent:#805589;--gold:#b18a52;--paper:#fffaf8;--bg:#f0e3f5;--edge:#e4cfe4;--env-body:#e9cce8;--env-flap:#cda9d2;--env-seal:#c6a065}
+body[data-theme="zoo"]{--ink:#4a3422;--accent:#9d5429;--gold:#8a6516;--paper:#fffaf0;--bg:#fbe7bd;--edge:#ecd29b;--env-body:#e9b979;--env-flap:#c98b4b;--env-seal:#5f8f4e}
+body[data-theme="garden"]{--ink:#304b3b;--accent:#4d714d;--gold:#86662a;--paper:#fffdf1;--bg:#e4efdb;--edge:#c4d5b9;--env-body:#cfe0bd;--env-flap:#a9c58f;--env-seal:#d98aa5}
+body[data-theme="midnight"]{--ink:#f6e9dd;--accent:#e9c38c;--gold:#d9b36c;--paper:#20223b;--bg:#15172b;--edge:#57516b;--env-body:#33365c;--env-flap:#44487a;--env-seal:#e9c38c}
+body[data-theme="shooting-stars"]{--ink:#e8f1ff;--accent:#7ec8ff;--gold:#ffd86b;--paper:#172552;--bg:#0e1a3d;--edge:#3a4d8a;--env-body:#26397a;--env-flap:#35509c;--env-seal:#ffd86b}
+body[data-theme="wizardry"]{--ink:#f0e6ff;--accent:#c9a0ff;--gold:#e0b93f;--paper:#35205a;--bg:#2a1747;--edge:#6a4a9c;--env-body:#4b2d7f;--env-flap:#6a3fa0;--env-seal:#e0b93f}
+body[data-theme="fairyland"]{--ink:#2c4a45;--accent:#257a65;--gold:#866a2b;--paper:#fbfffd;--bg:#e3f7ee;--edge:#bfe3d6;--env-body:#c4ecdc;--env-flap:#92d6bd;--env-seal:#f2a6d2}
+body[data-theme="wonderland"]{--ink:#3b2a33;--accent:#a82a45;--gold:#816624;--paper:#fffaf0;--bg:#f5e9d3;--edge:#e0c9a6;--env-body:#e8c9a0;--env-flap:#c9786f;--env-seal:#2b6f8a}
+body[data-theme="legos"]{--ink:#2b2b3a;--accent:#d62828;--gold:#916700;--paper:#ffffff;--bg:#fff3d6;--edge:#f0d58a;--env-body:#ffd23f;--env-flap:#e0b000;--env-seal:#d62828}
+
+/* Dark themes: plain night background; cream letter and light buttons need dark ink. */
+body[data-theme="midnight"],body[data-theme="shooting-stars"],body[data-theme="wizardry"]{background:radial-gradient(ellipse at 50% 0%,var(--edge),transparent 60%),var(--bg)}
+body[data-theme="midnight"] .letter,body[data-theme="shooting-stars"] .letter,body[data-theme="wizardry"] .letter{color:var(--env-body)}
+body[data-theme="midnight"] button:not(.secondary),body[data-theme="shooting-stars"] button:not(.secondary),body[data-theme="wizardry"] button:not(.secondary){color:var(--bg)}
+/* The pale gold eyebrow vanishes on the cream letter (1.3-1.9:1); the gold seal needs a dark glyph. */
+body[data-theme="midnight"] .letter .eyebrow,body[data-theme="shooting-stars"] .letter .eyebrow,body[data-theme="wizardry"] .letter .eyebrow{color:var(--env-flap)}
+body[data-theme="midnight"] .seal,body[data-theme="shooting-stars"] .seal,body[data-theme="wizardry"] .seal{color:var(--bg)}
+
+/* Fairyland: the white glyph is lost on the pale pink seal (1.9:1). */
+body[data-theme="fairyland"] .seal{color:var(--ink)}
+/* Legos: the envelope front and flap become studded bricks (stud = shadow, face, highlight). */
+body[data-theme="legos"] .fold,body[data-theme="legos"] .flap{--stud:var(--env-body);--stud-rim:#c99400;background:
+  radial-gradient(circle at 11px 11px,#fff9 0 2.5px,#0000 3px) 0 0/28px 28px,
+  radial-gradient(circle at 14px 14px,var(--stud) 0 7px,#0000 7.5px) 0 0/28px 28px,
+  radial-gradient(circle at 15.5px 16px,var(--stud-rim) 0 7.5px,#0000 8px) 0 0/28px 28px,var(--stud)}
+body[data-theme="legos"] .flap{--stud:var(--env-flap);--stud-rim:#a87f00}
+body[data-theme="legos"] .envelope{border-radius:6px;box-shadow:0 6px 0 #c99400,0 24px 50px #b0800040}
+
+/* Floating art layer: fixed behind all content, never intercepts taps. */
+#art{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+body>header,body>main,body>footer{position:relative;z-index:1}
+#art .piece{position:absolute;min-width:34px;max-width:120px;aspect-ratio:1;opacity:.85}
+#art .piece svg{display:block;width:100%;height:100%}
+.float{animation:drift 16s ease-in-out infinite alternate}
+.float.f2{animation-duration:21s;animation-direction:alternate-reverse}
+.float.f3{animation-duration:27s}
+@keyframes drift{0%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(6px,-14px) rotate(3deg)}100%{transform:translate(-5px,8px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.float{animation:none}}
+body[data-theme] button#mute{color:var(--ink);background:var(--paper)}
+
+/* Rich-text colours ({pink}..{/pink}). One light set for light themes, lighter variants for the dark
+   themes. tests/unit/richcolors.test.js checks >= 4.5:1 on every theme's paper and bg.
+   admin.css repeats the light set for the studio preview. */
+body{--c-pink:#a8285c;--c-purple:#6a3a9f;--c-gold:#775800;--c-blue:#1b5aa6;--c-green:#2b6a2f;--c-red:#b0222a;--c-teal:#146a5e;--c-gray:#53535e}
+body[data-theme="midnight"],body[data-theme="shooting-stars"],body[data-theme="wizardry"]{--c-pink:#ff9ec4;--c-purple:#cdb0ff;--c-gold:#f0c75a;--c-blue:#8cc4ff;--c-green:#8fdc9a;--c-red:#ff9f98;--c-teal:#6fe0cc;--c-gray:#c8c8d4}
