@@ -1,4 +1,4 @@
-import {api,$,el,BASE,demoEvent} from './config.js';import {toCsv} from './csv.js';import {THEMES,getTheme} from './themes.js';import {icon} from './icons.js';import {renderRich,stripRich,COLORS} from './rich.js';import {waLink,smsLink,inviteText,previewInviteText,updateText,canMessage,waNumber,COUNTRY_NOTE} from './share.js';
+import {api,$,el,BASE,demoEvent} from './config.js';import {toCsv} from './csv.js';import {THEMES,getTheme} from './themes.js';import {icon} from './icons.js';import {renderRich,stripRich,COLORS} from './rich.js';import {waLink,smsLink,inviteText,previewInviteText,updateText,reminderText,notifyKind,canMessage,waNumber,COUNTRY_NOTE} from './share.js';
 let key='',events=[],guests=[],slug='';const fields=['title','subtitle','date','location','deadline','story','announcement','share_message','timezone','duration_minutes'];const msg=t=>{$('#status').textContent=t;};let pending=null;
 const shareMsg=()=>($('#share_message')?.value??'');
 function syncShare(){const v=shareMsg();$('#smCount').textContent=v.length+' / 600';$('#smPreview').textContent=previewInviteText(($('#title').value.trim()||'the party'),v,$('#slug').value.trim()||undefined)}
@@ -20,6 +20,14 @@ for(const id of ['story','announcement'])richTools(id);
 const syncRich=()=>{for(const id of ['story','announcement'])$('#'+id).dispatchEvent(new Event('input'))};
 const setTheme=id=>{$('#theme-'+getTheme(id).id).checked=true};const getChosenTheme=()=>(document.querySelector('input[name=theme]:checked')||{}).value||THEMES[0].id;
 function openUrl(u,tab){const a=el('a');a.href=u;if(tab){a.target='_blank';a.rel='noopener noreferrer'}document.body.append(a);a.click();a.remove()}
+let toastTimer=0;
+function toast(text,actionLabel,onAction){let t=$('#toast');if(!t){t=el('div',null,'toast');t.id='toast';t.hidden=true;t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.append(t)}
+clearTimeout(toastTimer);const span=el('span',text),kids=[span];if(actionLabel){const b=el('button',actionLabel,'small');b.type='button';b.onclick=async()=>{b.disabled=true;try{await onAction(span)}finally{b.disabled=false}};kids.push(b)}
+t.replaceChildren(...kids);t.hidden=false;toastTimer=setTimeout(()=>{t.hidden=true;t.replaceChildren()},6000)}
+// Starts the clipboard write synchronously (inside the click gesture, needed by Safari/iOS); the text may still be a pending promise. Resolves true/false.
+function copyLater(textPromise){try{
+if(window.ClipboardItem&&navigator.clipboard?.write)return navigator.clipboard.write([new ClipboardItem({'text/plain':textPromise.then(t=>new Blob([t],{type:'text/plain'}))})]).then(()=>true,()=>false);
+return textPromise.then(t=>navigator.clipboard.writeText(t)).then(()=>true,()=>false)}catch{return Promise.resolve(false)}}
 const run=fn=>async e=>{e?.preventDefault();try{await fn(e)}catch(x){msg(x.message);alert(x.message)}};
 async function loadEvents(selected){events=await api('/admin/events',key);const select=$('#events');select.replaceChildren();for(const e of events){const o=el('option',e.title);o.value=e.slug;select.append(o)}if(events.length){select.value=selected||events[0].slug;await choose(select.value)}else newEvent();}
 function newEvent(){queueMicrotask(syncShare);slug='';$('#slug').readOnly=false;$('#slug').value='';for(const f of fields)$('#'+f).value=['date','location'].includes(f)?'':demoEvent[f]||'';setTheme(demoEvent.theme);syncRich();$('#music').checked=true;$('#manage').hidden=true;$('#gallery').hidden=true;$('#linkBox').hidden=true;}
@@ -49,9 +57,19 @@ const id=el('div',null,'g-id'),fam=g.name?el('strong',g.name,'g-family'):el('str
 const info=el('div',null,'g-info'),chips=el('div',null,'chips-row');chips.append(chip(STATUS[g.status]||g.status,'st-'+g.status),chip('Adults '+g.adults+' · Kids '+g.kids),chip(g.viewed?'Viewed':'Not opened',g.viewed?'viewed':'unseen'),chip(({whatsapp:'WhatsApp',sms:'Text'})[g.contact_pref]||'None'));info.append(chips);
 const note=[g.wish&&'Wish: '+g.wish,g.dietary&&'Dietary: '+g.dietary].filter(Boolean).join(' · ');if(note)info.append(el('p',note,'g-note'));
 const box=el('div',null,'g-actions'),notify=iconBtn('bell','Notify'),rotate=iconBtn('link','New link for '+who),del=iconBtn('trash','Remove '+who,'danger');
-rotate.onclick=run(async()=>{if(confirm('Revoke previous link and create a new one?'))showLink((await api('/admin/rotate/'+slug+'/'+g.id,key,'POST',{})).token,g.phone)});
+rotate.onclick=run(async()=>{if(!confirm('Revoke previous link and create a new one?'))return;
+const tt=title(),tpl=shareMsg(),mk=r=>inviteText(tt,location.origin+BASE+slug+'/#'+r.token,tpl),call=api('/admin/rotate/'+slug+'/'+g.id,key,'POST',{}),copied=copyLater(call.then(mk));
+let r;try{r=await call}catch(e){await copied;throw e}
+showLink(r.token,g.phone);const text=mk(r);
+toast((await copied)?'Copied invite text for '+who:'Could not copy automatically — tap Copy again','Copy again',async span=>{try{await navigator.clipboard.writeText(text);span.textContent='Copied invite text for '+who}catch{span.textContent='Could not copy automatically — tap Copy again'}})});
 del.onclick=run(async()=>{if(confirm('Delete family and RSVP?')){await api('/admin/guests/'+slug+'/'+g.id,key,'DELETE');await refresh()}});
-const ok=canMessage(g),why=ok?'Message '+who+' about an update':g.contact_pref==='whatsapp'&&g.consent_at&&g.phone&&!waNumber(g.phone)?COUNTRY_NOTE.replace(/\.$/,''):who+' has not agreed to be messaged';notify.title=why;notify.setAttribute('aria-label',ok?'Notify '+who:'Notify unavailable: '+why);if(!ok)notify.setAttribute('aria-disabled','true');notify.onclick=()=>{if(!ok){msg(why+'.');return}const t=updateText(title());openUrl(g.contact_pref==='whatsapp'?waLink(g.phone,t):smsLink(g.phone,t),g.contact_pref==='whatsapp')};
+const kind=notifyKind(g.status),rem=kind==='reminder',ok=canMessage(g),why=ok?(rem?'Send RSVP reminder to ':'Send update to ')+who:g.contact_pref==='whatsapp'&&g.consent_at&&g.phone&&!waNumber(g.phone)?COUNTRY_NOTE.replace(/\.$/,''):who+' has not agreed to be messaged';notify.title=why;notify.setAttribute('aria-label',ok?(rem?'Send RSVP reminder to ':'Send update to ')+who:'Notify unavailable: '+why);if(!ok)notify.setAttribute('aria-disabled','true');const wa=g.contact_pref==='whatsapp';notify.onclick=run(async()=>{if(!ok){msg(why+'.');return}
+if(!rem){const t=updateText(title());openUrl(wa?waLink(g.phone,t):smsLink(g.phone,t),wa);return}
+const w=wa?window.open('about:blank','_blank'):null;   // opened synchronously so popup blockers allow it; navigated after the fetch
+try{let link='';if(g.has_link){const r=await api('/admin/link/'+slug+'/'+g.id,key);if(r.token)link=location.origin+BASE+slug+'/#'+r.token}
+const t=reminderText(title(),link),u=wa?waLink(g.phone,t):smsLink(g.phone,t);
+if(!link){const h='No stored link for this family — click the link icon once to create one, then Notify again to include it.';msg(h);toast(h)}
+if(w){w.opener=null;w.location.href=u}else openUrl(u,wa)}catch(x){w?.close();throw x}});
 box.append(notify,rotate,del);li.append(id,info,box);return li}
 $('#refresh').onclick=run(refresh);$('#export').onclick=()=>{const csv=toCsv(['first_name','name','phone','contact_pref','consent_at','status','adults','kids','wish','dietary','viewed','updated'],guests);const a=el('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=slug+'-rsvps.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 async function photos(){const list=await api('/admin/photos/'+slug,key);const root=$('#photoRows');root.replaceChildren();for(const p of list){const d=el('div',null,'row'),b=el('button','Delete','secondary');b.onclick=run(async()=>{if(confirm('Delete this memory?')){await api('/admin/photos/'+slug+'/'+p.id,key,'DELETE');await photos()}});d.append(el('p',p.year+' · '+p.caption),b);root.append(d)}}

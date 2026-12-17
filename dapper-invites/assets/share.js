@@ -26,4 +26,9 @@ export const inviteText=(title,link,template='')=>{
 };
 export const previewInviteText=(title,template,slug='your-event')=>inviteText(title,'https://dattarayc.github.io/dapper-invites/'+slug+'/#abc123xyz9',template);
 export const updateText=title=>`There is an update to the ${title} invitation. Please open your invitation link to see the latest details.`;
+// Friendly RSVP nudge for families who have not answered (or said maybe). Without a link (legacy invites) it points to the link already sent.
+export const reminderText=(title,link)=>link
+  ?`Hi! Just a friendly reminder to RSVP for ${title}. Here is your private invitation link: ${link}`
+  :`Hi! Just a friendly reminder to RSVP for ${title}. Please open the invitation link we sent you.`;
+export const notifyKind=status=>status==='pending'||status==='maybe'?'reminder':'update';
 export const canMessage=row=>!!(row&&String(row.phone??'').trim()&&['whatsapp','sms'].includes(row.contact_pref)&&row.consent_at&&(row.contact_pref!=='whatsapp'||waNumber(row.phone)));
